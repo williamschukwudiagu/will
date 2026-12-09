@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f5f7f4">
+    <title>Classroom — SS2 Chemistry</title>
+    <style>
+        :root{--ink:#17241d;--muted:#78827b;--green:#237b52;--dark:#185e3d;--pale:#e9f4ed;--line:#e9ede9;--canvas:#f5f7f4}
+        *{box-sizing:border-box}
+        body{margin:0;background:var(--canvas);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+        button{font:inherit;cursor:pointer}
+        .app{min-height:100vh;display:flex}
+        aside{width:230px;flex:0 0 230px;padding:26px 16px;background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column}
+        .brand{display:flex;align-items:center;gap:10px;padding:0 8px;margin-bottom:38px}
+        .brand-mark{width:36px;height:36px;display:grid;place-items:center;border-radius:11px;background:var(--green);color:white;font-weight:800;font-size:19px}
+        .brand-name{font-weight:750;font-size:17px;letter-spacing:-.4px}.brand-caption{color:var(--muted);font-size:10px}
+        .nav-label{padding:0 10px;margin-bottom:9px;color:#9aa39c;font-size:10px;font-weight:750;letter-spacing:1px}
+        nav{display:grid;gap:5px}
+        nav button{border:0;border-radius:9px;background:transparent;color:#68746c;text-align:left;padding:10px 12px;font-size:12px;font-weight:650}
+        nav button:hover,nav button.active{background:var(--pale);color:var(--dark)}
+        .nav-icon{display:inline-block;width:25px;font-size:15px}
+        .side-spacer{flex:1}
+        .term-note{margin:20px 2px;padding:14px;background:#f5f8f5;border-radius:11px;font-size:11px;color:var(--muted)}
+        .term-note b{display:block;color:var(--ink);margin-bottom:4px}
+        .profile{display:flex;align-items:center;gap:9px;border-top:1px solid var(--line);padding:15px 6px 0;font-size:11px;font-weight:700}
+        .avatar{width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:#f7e9d8;color:#986329}
+        .profile small{display:block;color:var(--muted);font-weight:400}
+        main{flex:1;min-width:0}
+        .topbar{height:68px;display:flex;align-items:center;justify-content:space-between;padding:0 5%;background:#ffffffd9;border-bottom:1px solid var(--line);font-size:11px;color:var(--muted)}
+        .topbar b{color:var(--ink)}
+        .top-actions{position:relative;display:flex;align-items:center;gap:8px}
+        .connection-pill,.notification-toggle{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:20px;background:#fff;padding:7px 10px;color:#56665b;font-size:10px;font-weight:650}
+        .connection-pill i{width:7px;height:7px;border-radius:50%;background:#42a872}
+        .connection-pill.offline{color:#a2453c;background:#fff5f3}.connection-pill.offline i{background:#d45e50}
+        .notification-toggle{border-radius:8px;font-size:12px;padding:6px 9px}
+        .notification-count{min-width:16px;height:16px;display:grid;place-items:center;border-radius:9px;background:var(--green);color:white;font-size:9px}
+        .notification-panel{position:absolute;z-index:8;right:0;top:43px;width:290px;padding:14px;background:#fff;border:1px solid var(--line);border-radius:11px;box-shadow:0 12px 30px #17241d1a}
+        .notification-panel[hidden]{display:none}
+        .notification-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;color:var(--ink);font-weight:750;font-size:12px}
+        .notification-list{max-height:210px;overflow:auto}
+        .notification-item{padding:9px 0;border-top:1px solid var(--line);font-size:10px;color:#526057}
+        .notification-item time{display:block;color:var(--muted);font-size:9px;margin-top:3px}
+        .notification-empty{padding:11px 0;color:var(--muted);font-size:10px}
+        .enable-alerts{border:0;background:transparent;color:var(--green);font-size:9px;font-weight:700;padding:3px}
+        .term-pill{border:1px solid var(--line);border-radius:20px;background:#fff;padding:7px 11px;color:#56665b;font-weight:650}
+        .term-pill i{display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:50%;background:#42a872}
+        .content{width:min(1080px,100%);margin:auto;padding:35px 5% 50px}
+        .welcome{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:25px;gap:15px}
+        .eyebrow,.hero-tag{font-size:10px;font-weight:750;letter-spacing:1px;color:var(--green)}
+        h1{font-size:clamp(26px,3vw,34px);line-height:1.15;letter-spacing:-1.2px;margin:6px 0}
+        .welcome p{font-size:12px;color:var(--muted);margin:7px 0 0}
+        .date{font-size:11px;color:var(--muted)}
+        .hero{position:relative;overflow:hidden;min-height:196px;padding:27px 30px;border-radius:16px;background:#1d6946;color:#fff;display:flex;align-items:center;justify-content:space-between}
+        .hero:after{content:"";position:absolute;width:270px;height:270px;right:9%;top:-154px;border:1px solid #ffffff20;border-radius:50%;box-shadow:0 0 0 30px #ffffff08,0 0 0 65px #ffffff06}
+        .hero-copy{position:relative;z-index:1;max-width:530px}
+        .hero-tag{color:#d8f1df;margin-bottom:8px}
+        .hero h2{font-size:22px;letter-spacing:-.5px;margin:0 0 6px}
+        .hero p{max-width:440px;margin:0 0 16px;color:#d0e7d8;font-size:11px}
+        .primary{border:0;border-radius:8px;padding:10px 14px;background:#fff;color:var(--dark);font-size:11px;font-weight:750}
+        .primary:hover{background:#eef7f0}
+        .hero-art{z-index:1;margin-right:6%;width:105px;height:105px;border:1px solid #ffffff35;border-radius:50%;background:#ffffff10;display:grid;place-items:center;font-size:43px}
+        .section-head{display:flex;align-items:center;justify-content:space-between;margin:28px 0 13px}
+        .section-head h2{font-size:16px;margin:0;letter-spacing:-.3px}.section-head span{font-size:10px;color:var(--muted)}
+        .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+        .stat{display:flex;align-items:center;gap:12px;padding:15px;background:#fff;border:1px solid var(--line);border-radius:11px}
+        .stat-icon{width:36px;height:36px;display:grid;place-items:center;border-radius:9px;background:#edf5ef;font-size:16px}
+        .stat strong{font-size:17px;display:block;line-height:1.2}.stat small{font-size:10px;color:var(--muted)}
+        .lower{display:grid;grid-template-columns:1.3fr .8fr;gap:15px;margin-top:22px}
+        .subject-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+        .subject-card{display:flex;align-items:center;gap:10px;width:100%;padding:12px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:10px;transition:border-color .15s,transform .15s}
+        .subject-card:hover{border-color:#b9d7c1;transform:translateY(-1px)}
+        .subject-card.chemistry{background:#f5faf6;border-color:#dcebe0}
+        .subject-icon{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:9px;background:#edf5ef;font-size:16px}
+        .subject-name{display:block;color:#344138;font-size:10px;font-weight:700}
+        .subject-status{display:block;margin-top:2px;color:var(--muted);font-size:8px}
+        .subject-card.chemistry .subject-status{color:var(--green);font-weight:700}
+        .panel{padding:18px;background:#fff;border:1px solid var(--line);border-radius:12px}
+        .panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}
+        .panel h3{margin:0;font-size:13px}.panel-head span{font-size:10px;color:var(--muted)}
+        .topic-list{display:grid;gap:6px}
+        .topic-row{width:100%;display:flex;align-items:center;gap:10px;text-align:left;border:1px solid transparent;border-radius:8px;padding:8px;background:#fff}
+        .topic-row:hover{background:#f7faf7;border-color:var(--line)}
+        .topic-num{width:28px;height:28px;display:grid;place-items:center;border-radius:7px;background:var(--pale);color:var(--green);font-size:10px;font-weight:750}
+        .topic-name{flex:1;font-size:11px;font-weight:650;color:#38443b}.topic-time{font-size:9px;color:var(--muted)}
+        .progress-line{display:flex;justify-content:space-between;margin:14px 0 7px;font-size:10px}
+        .track{height:7px;border-radius:8px;background:#edf0ed;overflow:hidden}.fill{height:100%;width:0;background:#55a875;transition:width .3s}
+        .caption{margin-top:8px;font-size:10px;color:var(--muted)}
+        .tip{display:flex;gap:9px;margin-top:17px;padding:11px;border-radius:8px;background:#fff8eb;color:#8c6835;font-size:10px}.tip b{color:#725125}
+        .footer{text-align:center;margin-top:27px;color:#9aa39c;font-size:10px}
+        .exam-view{display:none}
+        .exam-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px}
+        .back{border:0;background:transparent;color:#66746b;padding:7px 0;font-size:11px;font-weight:650}
+        .exam-title{font-size:14px;font-weight:750}
+        .exam-tools{position:relative;display:flex;align-items:center;gap:8px}
+        .timer{border:1px solid var(--line);border-radius:8px;background:#fff;padding:7px 10px;font-size:12px;font-weight:750;font-variant-numeric:tabular-nums}
+        .timer.warning{color:#b94a3f;background:#fff3f1}
+        .calculator-toggle{white-space:nowrap}
+        .calculator{position:absolute;z-index:6;right:0;top:43px;width:275px;padding:13px;background:#fff;border:1px solid var(--line);border-radius:11px;box-shadow:0 12px 30px #17241d1a}
+        .calculator[hidden]{display:none}
+        .calculator-title{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:750;margin-bottom:9px}
+        .calculator-title button{border:0;background:transparent;color:var(--muted);font-size:16px}
+        .calculator-display{width:100%;height:39px;margin-bottom:8px;padding:7px 9px;border:1px solid var(--line);border-radius:7px;text-align:right;font-size:15px;color:var(--ink);background:#f8faf8}
+        .calculator-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+        .calc-key{min-height:31px;border:1px solid #e8ece8;border-radius:6px;background:#fff;color:#405047;font-size:10px}
+        .calc-key:hover{background:#f0f7f1;border-color:#cfe2d4}
+        .calc-key.function{background:#f4f8f4;color:var(--dark)}
+        .calc-key.equals{background:var(--green);border-color:var(--green);color:#fff;font-weight:750}
+        .calculator-hint{margin-top:7px;color:var(--muted);font-size:8px}
+        .exam-track{height:5px;background:#e9ede9;border-radius:8px;overflow:hidden;margin-bottom:16px}.exam-fill{height:100%;background:#4b9b6b;transition:width .2s}
+        .exam-layout{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:14px;align-items:start}
+        .question-card,.exam-side,.result-card{background:#fff;border:1px solid var(--line);border-radius:13px}
+        .question-card{padding:clamp(18px,3vw,28px);min-height:380px}
+        .q-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:21px;color:var(--muted);font-size:10px}
+        .q-topic{padding:4px 8px;border-radius:20px;background:var(--pale);color:var(--green);font-size:9px;font-weight:700}
+        .question-text{font-size:clamp(16px,2vw,20px);line-height:1.45;letter-spacing:-.3px;margin:0 0 18px}
+        .answers{display:grid;gap:9px}
+        .answer{width:100%;display:flex;align-items:center;gap:11px;text-align:left;padding:10px 12px;border:1px solid #e8ece8;border-radius:8px;background:#fff;color:#455148;font-size:11px}
+        .answer:hover{border-color:#9bc5a8;background:#fbfdfb}
+        .answer.selected{border-color:#4a9b69;background:#f0f8f2;color:#205b39}
+        .key{width:22px;height:22px;flex:0 0 22px;display:grid;place-items:center;border:1px solid #dfe5df;border-radius:6px;font-size:9px;font-weight:750}
+        .selected .key{color:white;background:#4a9b69;border-color:#4a9b69}
+        .controls{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:21px}
+        .control{padding:8px 11px;border:1px solid #e3e8e3;border-radius:7px;background:#fff;color:#4f5c52;font-size:10px;font-weight:700}
+        .control:hover{background:#f5f8f5}.control:disabled{opacity:.4;cursor:not-allowed}
+        .control.submit{background:var(--green);border-color:var(--green);color:#fff}.control.submit:hover{background:var(--dark)}
+        .flag-btn{background:#fff8eb;color:#8a6737;border-color:#f4e8d1}
+        .exam-side{padding:16px}.exam-side h3{margin:0 0 3px;font-size:12px}.hint{font-size:9px;color:var(--muted);margin-bottom:13px}
+        .q-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+        .q-jump{aspect-ratio:1;border:1px solid #e6ebe6;border-radius:6px;background:#fff;color:#657168;font-size:9px;font-weight:700}
+        .q-jump.current{background:var(--green);border-color:var(--green);color:#fff}
+        .q-jump.answered:not(.current){background:#eaf5ed;border-color:#d5e9da;color:var(--dark)}
+        .q-jump.flagged{box-shadow:inset 0 -3px #e4a449}
+        .result-card{max-width:700px;margin:28px auto;text-align:center;padding:35px 24px}
+        .result-card h2{margin:0 0 5px;font-size:23px}.result-card p{margin:0;color:var(--muted);font-size:11px}
+        .score-ring{position:relative;width:116px;height:116px;margin:21px auto;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#4b9b6b var(--angle),#edf1ed 0)}
+        .score-ring:before{content:"";position:absolute;inset:9px;border-radius:50%;background:#fff}
+        .score-number{z-index:1;font-size:24px;font-weight:800}.score-number small{display:block;color:var(--muted);font-size:8px;letter-spacing:0}
+        .result-stats{display:flex;justify-content:center;gap:10px;margin:18px auto 22px}
+        .result-stat{min-width:100px;padding:10px;background:#f7f9f7;border-radius:8px}.result-stat b{display:block;font-size:16px}.result-stat span{font-size:9px;color:var(--muted)}
+        .result-actions{display:flex;justify-content:center;gap:8px}
+        .modal{position:fixed;inset:0;z-index:10;display:none;align-items:center;justify-content:center;padding:18px;background:#15241b70}
+        .modal.open{display:flex}.modal-card{position:relative;width:min(480px,100%);padding:25px;background:#fff;border-radius:14px}
+        .modal-close{position:absolute;top:12px;right:12px;width:29px;height:29px;border:0;border-radius:50%;background:#f3f6f3;color:#56645a;font-size:17px}
+        .modal-kicker{color:var(--green);font-size:9px;font-weight:750;letter-spacing:.8px;text-transform:uppercase}
+        .modal-card h2{font-size:20px;margin:6px 30px 6px 0}.modal-card p,.modal-card ul{font-size:11px;color:#59665d}
+        .modal-card li{margin:8px 0}
+        .toast{position:fixed;z-index:20;bottom:20px;left:50%;transform:translate(-50%,12px);opacity:0;pointer-events:none;background:#263d2e;color:#fff;padding:9px 14px;border-radius:8px;font-size:10px;transition:.2s}
+        .toast.show{transform:translate(-50%,0);opacity:1}
+        @media(max-width:600px){
+            .topbar{gap:7px;padding:0 10px}.top-actions{gap:4px}.connection-pill{font-size:0;padding:7px}.connection-pill i{margin:0}
+            .enable-alerts{display:none}.notification-panel{right:-3px;width:min(290px,calc(100vw - 24px))}
+            .exam-top{flex-wrap:wrap}.exam-title{order:3;width:100%;text-align:center}.exam-tools{gap:5px}
+            .calculator{width:min(275px,calc(100vw - 36px))}
+        }
+        @media(max-width:780px){aside{width:200px;flex-basis:200px}.hero-art{margin-right:1%}.lower{grid-template-columns:1fr}.exam-layout{grid-template-columns:minmax(0,1fr) 200px}}
+        @media(max-width:780px){.subject-grid{grid-template-columns:repeat(2,1fr)}}
+        @media(max-width:600px){
+            .app{display:block;padding-bottom:58px}aside{position:fixed;z-index:5;bottom:0;left:0;right:0;width:auto;height:56px;padding:4px 8px;border-right:0;border-top:1px solid var(--line)}
+            .brand,.nav-label,.side-spacer,.term-note,.profile{display:none}nav{height:100%;display:flex;justify-content:space-around;align-items:center;gap:2px}
+            nav button{flex:1;width:auto;padding:4px 2px;text-align:center;font-size:8px}.nav-icon{display:block;width:auto;font-size:14px}
+            .topbar{height:56px;padding:0 17px}.content{padding:24px 16px 32px}.date{display:none}
+            .hero{min-height:182px;padding:20px 17px}.hero h2{font-size:19px}.hero-art{width:62px;height:62px;flex:0 0 62px;margin-left:8px;font-size:27px}
+            .stats{gap:7px}.stat{display:block;padding:10px 8px}.stat-icon{width:29px;height:29px;margin-bottom:8px}.stat strong{font-size:15px}.stat small{font-size:8px}
+            .exam-layout{grid-template-columns:1fr}.exam-side{order:-1;padding:10px}.exam-side h3,.hint{display:inline}.hint{margin-left:7px}.q-grid{grid-template-columns:repeat(10,1fr);gap:4px}
+            .q-jump{font-size:8px}.question-card{min-height:0}.result-card{margin:14px 0;padding:27px 13px}.result-stat{min-width:0;flex:1;padding:9px 4px}
+        }
+        @media(max-width:360px){.hero-art{display:none}.q-grid{grid-template-columns:repeat(5,1fr)}.controls{flex-wrap:wrap}}
+    </style>
+</head>
+<body>
+<div class="app">
+    <aside>
+        <div class="brand"><div class="brand-mark">C</div><div><div class="brand-name">Classroom</div><div class="brand-caption">Learn. Practise. Excel.</div></div></div>
+        <div class="nav-label">LEARNING</div>
+        <nav aria-label="Main navigation">
+            <button class="active" data-nav="dashboard"><span class="nav-icon">⌂</span>Dashboard</button>
+            <button data-nav="topics"><span class="nav-icon">▤</span>My topics</button>
+            <button data-nav="results"><span class="nav-icon">▥</span>My results</button>
+            <button data-nav="help"><span class="nav-icon">ⓘ</span>Help &amp; guide</button>
+        </nav>
+        <div class="side-spacer"></div>
+        <div class="term-note"><b>🇳🇬 &nbsp; Nigerian curriculum</b>Senior Secondary 2 · First Term</div>
+        <div class="profile"><div class="avatar">SS</div><div>SS2 Student<small>Multi-subject learner</small></div></div>
+    </aside>
+    <main>
+        <header class="topbar">
+            <div>My learning &nbsp;›&nbsp; <b>SS2 Chemistry</b></div>
+            <div class="top-actions">
+                <div class="connection-pill" id="connection-status" aria-live="polite"><i></i><span id="connection-label">Online</span></div>
+                <button class="notification-toggle" id="notification-toggle" aria-label="Notifications" aria-expanded="false">🔔 <span class="notification-count" id="notification-count">0</span></button>
+                <button class="enable-alerts" id="enable-alerts">Enable alerts</button>
+                <div class="notification-panel" id="notification-panel" hidden>
+                    <div class="notification-head">Notifications <button class="enable-alerts" id="enable-alerts-menu">Enable browser alerts</button></div>
+                    <div class="notification-list" id="notification-list"><div class="notification-empty">No exam submissions yet.</div></div>
+                    <div class="calculator-hint">Alerts are local to this browser; remote submissions need a server.</div>
+                </div>
+                <div class="term-pill"><i></i><span id="academic-year">First term</span></div>
+            </div>
+        </header>
+        <div class="content">
+            <section id="dashboard-view">
+                <div class="welcome"><div><div class="eyebrow">YOUR LEARNING SPACE</div><h1>Good to have you here.</h1><p>Build your chemistry confidence, one topic at a time.</p></div><div class="date" id="today-date"></div></div>
+                <section class="hero">
+                    <div class="hero-copy"><div class="hero-tag">✦ &nbsp; SS2 CHEMISTRY · FIRST TERM</div><h2>Ready to test what you know?</h2><p>Take a timed practice test covering key first-term topics. Work at your own pace and see your results straight away.</p><button class="primary" id="start-exam">Start practice test &nbsp;→</button></div>
+                    <div class="hero-art" aria-hidden="true">⚗</div>
+                </section>
+                <div class="section-head"><h2>Your learning at a glance</h2><span>First term overview</span></div>
+                <section class="stats">
+                    <div class="stat"><div class="stat-icon">📚</div><div><strong>6</strong><small>Subjects</small></div></div>
+                    <div class="stat"><div class="stat-icon">☷</div><div><strong>15</strong><small>Practice questions</small></div></div>
+                    <div class="stat"><div class="stat-icon">◷</div><div><strong>15 min</strong><small>Practice test time</small></div></div>
+                </section>
+                <div class="section-head"><h2>Your SS2 subjects</h2><span>First-term courses</span></div>
+                <section class="subject-grid" id="subject-grid" aria-label="SS2 subjects"></section>
+                <div class="lower">
+                    <section class="panel" id="topics-panel"><div class="panel-head"><h3>First-term topics</h3><span>Tap a topic to revise</span></div><div class="topic-list" id="topic-list"></div></section>
+                    <section class="panel" id="progress-panel"><div class="panel-head"><h3>Your progress</h3><span>Keep it up</span></div>
+                        <div class="progress-line"><span>Practice tests completed</span><b id="tests-completed">0</b></div><div class="track"><div class="fill" id="progress-fill"></div></div><div class="caption" id="progress-caption">Your first practice test is waiting.</div>
+                        <div class="tip"><span>✦</span><div><b>Study tip</b><br>Try answering each question before checking your notes. It helps you remember more.</div></div>
+                    </section>
+                </div>
+                <div class="footer">Made for curious minds · SS2 Chemistry, First Term</div>
+            </section>
+            <section class="exam-view" id="exam-view" aria-label="Chemistry practice test">
+                <div class="exam-top">
+                    <button class="back" id="exit-exam">← &nbsp;Back to dashboard</button>
+                    <div class="exam-title">SS2 Chemistry · First Term CBT</div>
+                    <div class="exam-tools">
+                        <button class="control calculator-toggle" id="calculator-toggle" aria-expanded="false">Scientific calculator</button>
+                        <div class="timer" id="timer">◷ &nbsp;<span id="timer-text">15:00</span></div>
+                        <section class="calculator" id="calculator" aria-label="Scientific calculator" hidden>
+                            <div class="calculator-title">Scientific calculator<button id="calculator-close" aria-label="Close calculator">×</button></div>
+                            <input class="calculator-display" id="calculator-display" aria-label="Calculator display" inputmode="decimal" autocomplete="off" placeholder="0">
+                            <div class="calculator-grid" id="calculator-grid">
+                                <button class="calc-key function" data-calc="sin(">sin</button><button class="calc-key function" data-calc="cos(">cos</button><button class="calc-key function" data-calc="tan(">tan</button><button class="calc-key function" data-calc="sqrt(">√</button><button class="calc-key function" data-calc="^">xʸ</button>
+                                <button class="calc-key function" data-calc="log(">log</button><button class="calc-key function" data-calc="ln(">ln</button><button class="calc-key function" data-calc="(">(</button><button class="calc-key function" data-calc=")">)</button><button class="calc-key function" data-calc="pi">π</button>
+                                <button class="calc-key" data-calc="7">7</button><button class="calc-key" data-calc="8">8</button><button class="calc-key" data-calc="9">9</button><button class="calc-key" data-calc="/">÷</button><button class="calc-key function" data-calc="e">e</button>
+                                <button class="calc-key" data-calc="4">4</button><button class="calc-key" data-calc="5">5</button><button class="calc-key" data-calc="6">6</button><button class="calc-key" data-calc="*">×</button><button class="calc-key function" data-calc="abs(">abs</button>
+                                <button class="calc-key" data-calc="1">1</button><button class="calc-key" data-calc="2">2</button><button class="calc-key" data-calc="3">3</button><button class="calc-key" data-calc="-">−</button><button class="calc-key" data-calc="+">+</button>
+                                <button class="calc-key" data-calc="0">0</button><button class="calc-key" data-calc=".">.</button><button class="calc-key function" data-action="backspace">⌫</button><button class="calc-key function" data-action="clear">C</button><button class="calc-key equals" data-action="equals">=</button>
+                            </div>
+                            <div class="calculator-hint">sin, cos and tan use degrees.</div>
+                        </section>
+                    </div>
+                </div>
+                <div class="exam-track"><div class="exam-fill" id="exam-progress-fill"></div></div>
+                <div class="exam-layout">
+                    <section class="question-card"><div class="q-meta"><span id="question-count"></span><span class="q-topic" id="question-topic"></span></div><h2 class="question-text" id="question-text"></h2>
+                        <div class="answers" id="answers"></div>
+                        <div class="controls"><button class="control" id="previous-question">← &nbsp;Previous</button><button class="control flag-btn" id="flag-question">⚑ &nbsp;Mark for review</button><button class="control submit" id="next-question">Next &nbsp;→</button></div>
+                    </section>
+                    <aside class="exam-side"><h3>Question navigator</h3><div class="hint">Select a number to jump</div><div class="q-grid" id="question-grid"></div></aside>
+                </div>
+            </section>
+            <section class="exam-view" id="result-view" aria-label="Practice test results">
+                <div class="exam-top"><button class="back" id="result-home">← &nbsp;Back to dashboard</button><div class="exam-title">Your test results</div><span></span></div>
+                <div class="result-card"><div id="result-icon" style="font-size:36px;margin-bottom:8px">🎉</div><h2 id="result-heading">Well done!</h2><p id="result-message">Here is how you did in your practice test.</p>
+                    <div class="score-ring" id="score-ring"><div class="score-number"><span id="score-percent">0%</span><small>YOUR SCORE</small></div></div>
+                    <div class="result-stats"><div class="result-stat"><b id="score-correct">0</b><span>Correct</span></div><div class="result-stat"><b id="score-wrong">0</b><span>Incorrect</span></div><div class="result-stat"><b id="score-unanswered">0</b><span>Unanswered</span></div></div>
+                    <div class="result-actions"><button class="control" id="review-answers">Review answers</button><button class="control submit" id="retry-exam">Try again</button></div>
+                </div>
+            </section>
+        </div>
+    </main>
+</div>
+<div class="modal" id="lesson-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div class="modal-card"><button class="modal-close" id="close-modal" aria-label="Close lesson">×</button><div class="modal-kicker" id="modal-kicker">SS2 Chemistry · First Term</div><h2 id="modal-title"></h2><p id="modal-intro"></p><ul id="modal-points"></ul></div></div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+    const topics=[
+        {title:"Atomic structure & isotopes",time:"8 min",intro:"Atoms are the basic building blocks of elements. They contain a tiny, dense nucleus surrounded by electrons.",points:["Protons have a +1 charge and relative mass 1; neutrons have no charge and relative mass 1.","Electrons have a −1 charge and occupy shells around the nucleus.","Atomic number = number of protons. Mass number = protons + neutrons.","Isotopes are atoms of the same element with equal proton numbers but different neutron numbers."]},
+        {title:"The periodic table",time:"7 min",intro:"The periodic table arranges elements by increasing atomic number, placing elements with similar properties in groups.",points:["Elements in the same group have the same number of outer-shell electrons.","Elements in the same period have the same number of occupied electron shells.","Group 1 metals become more reactive down the group; Group 7 halogens become less reactive down the group.","Noble gases have full outer shells and are generally unreactive."]},
+        {title:"Chemical bonding",time:"9 min",intro:"Atoms bond to achieve a more stable electron arrangement, often by filling their outer electron shells.",points:["Ionic bonding involves electron transfer, usually from a metal to a non-metal, forming oppositely charged ions.","Covalent bonding involves sharing pairs of electrons between non-metal atoms.","Metallic bonding is the attraction between positive metal ions and delocalised electrons.","Ionic compounds conduct electricity when molten or in aqueous solution because their ions can move."]},
+        {title:"Chemical formulae & equations",time:"8 min",intro:"Chemical formulae show the elements and numbers of atoms in a substance. Equations represent chemical reactions.",points:["A formula uses element symbols and subscripts to show the atom ratio, for example H₂O.","A balanced equation has the same number of each type of atom on both sides.","Balance equations using coefficients in front of formulae; do not change the subscripts.","In a reaction, atoms are rearranged; they are not created or destroyed."]},
+        {title:"Mole concept & stoichiometry",time:"10 min",intro:"The mole links the number of particles in a sample to its measurable mass.",points:["One mole contains approximately 6.02 × 10²³ particles (Avogadro's constant).","Molar mass is the mass of one mole, expressed in g mol⁻¹.","Moles (n) = mass (m) ÷ molar mass (M).","Use the balanced equation coefficients as mole ratios in reaction calculations."]},
+        {title:"Gas laws",time:"8 min",intro:"Gas laws describe how the pressure, volume and temperature of a gas are related.",points:["Boyle's law: at constant temperature, pressure is inversely proportional to volume (P₁V₁ = P₂V₂).","Charles's law: at constant pressure, volume is directly proportional to absolute temperature (V₁/T₁ = V₂/T₂).","Use temperature in kelvin for gas-law calculations: K = °C + 273.","At room temperature and pressure, one mole of gas occupies approximately 24 dm³."]}
+    ];
+    const subjects=[
+        {name:"Chemistry",icon:"⚗",status:"15-question CBT ready",topics:["Atomic structure and isotopes","The periodic table","Chemical bonding","Chemical formulae and equations","Mole concept and stoichiometry","Gas laws"]},
+        {name:"Physics",icon:"⚡",status:"Course outline",topics:["Measurement and units","Motion and forces","Work, energy and power","Heat energy and temperature","Waves and sound"]},
+        {name:"Mathematics",icon:"➗",status:"Course outline",topics:["Algebraic expressions","Quadratic equations","Variation","Sequences and series","Geometry and mensuration","Statistics and probability"]},
+        {name:"Further Mathematics",icon:"∑",status:"Course outline",topics:["Matrices and determinants","Coordinate geometry","Trigonometric functions","Sequences and series","Vectors","Differentiation: introductory ideas"]},
+        {name:"Livestock Farming",icon:"🐄",status:"Course outline",topics:["Animal nutrition and feed formulation","Livestock breeding","Animal health and common diseases","Housing and farm management","Animal products and marketing"]},
+        {name:"English Language",icon:"✎",status:"Course outline",topics:["Comprehension and summary","Essay and letter writing","Grammar and concord","Oral English and speech work","Vocabulary development"]}
+    ];
+    const questions=[
+        {topic:"Atomic structure",text:"An atom has 11 protons and 12 neutrons. What is its mass number?",options:["11","12","23","1"],answer:2},
+        {topic:"Atomic structure",text:"Which particles are found in the nucleus of an atom?",options:["Protons and neutrons","Protons and electrons","Neutrons and electrons","Electrons only"],answer:0},
+        {topic:"Atomic structure",text:"Isotopes of the same element have the same number of…",options:["Neutrons","Protons","Nucleons","Electron shells only"],answer:1},
+        {topic:"Periodic table",text:"Elements in the same group of the periodic table generally have the same number of…",options:["Neutrons","Occupied shells","Outer-shell electrons","Protons"],answer:2},
+        {topic:"Periodic table",text:"What happens to the reactivity of Group 1 metals down the group?",options:["It decreases","It increases","It stays the same","They become unreactive"],answer:1},
+        {topic:"Chemical bonding",text:"What happens during ionic bond formation?",options:["Electrons are shared","Protons are transferred","Electrons are transferred","Neutrons are shared"],answer:2},
+        {topic:"Chemical bonding",text:"A covalent bond is formed when atoms…",options:["Share electron pairs","Transfer protons","Share neutrons","Lose their nuclei"],answer:0},
+        {topic:"Chemical bonding",text:"Why can molten sodium chloride conduct electricity?",options:["Its atoms vibrate faster","Its ions can move freely","It contains free protons","It has no charged particles"],answer:1},
+        {topic:"Formulae & equations",text:"Which is the correctly balanced equation for hydrogen burning in oxygen to form water?",options:["H₂ + O₂ → H₂O","2H₂ + O₂ → 2H₂O","H₂ + 2O₂ → H₂O","2H₂ + 2O₂ → H₂O"],answer:1},
+        {topic:"Formulae & equations",text:"What does the small 2 in the formula H₂O represent?",options:["Two oxygen atoms","Two hydrogen atoms","Two water molecules","Two protons"],answer:1},
+        {topic:"Mole concept",text:"What is the relative molecular mass (Mᵣ) of CO₂? (C = 12, O = 16)",options:["28","32","44","48"],answer:2},
+        {topic:"Mole concept",text:"How many moles are in 24 g of carbon? (Mᵣ of C = 12)",options:["0.5 mol","2 mol","12 mol","288 mol"],answer:1},
+        {topic:"Mole concept",text:"One mole of any substance contains approximately…",options:["6.02 × 10²³ particles","3.00 × 10⁸ particles","24 particles","1000 particles"],answer:0},
+        {topic:"Gas laws",text:"A gas occupies 2 dm³ at 100 kPa. At constant temperature, what is its pressure when its volume is reduced to 1 dm³?",options:["50 kPa","100 kPa","200 kPa","400 kPa"],answer:2},
+        {topic:"Gas laws",text:"Which temperature must be used in gas-law calculations?",options:["Degrees Celsius","Degrees Fahrenheit","Kelvin","Any temperature scale"],answer:2}
+    ];
+    const $=id=>document.getElementById(id);
+    let current=0,answers=[],flagged=new Set(),seconds=900,timer=null,completed=0,lastResult=null,reviewing=false,toastTimer,notifications=[];
+    const now=new Date(),schoolYear=now.getMonth()>=7?now.getFullYear():now.getFullYear()-1;
+    $("academic-year").textContent=`First term · ${schoolYear}/${String(schoolYear+1).slice(-2)}`;
+    $("today-date").textContent=new Intl.DateTimeFormat("en-NG",{weekday:"long",day:"numeric",month:"long"}).format(now);
+    $("topic-list").innerHTML=topics.map((topic,i)=>`<button class="topic-row" data-topic="${i}"><span class="topic-num">${String(i+1).padStart(2,"0")}</span><span class="topic-name">${topic.title}</span><span class="topic-time">${topic.time}</span>›</button>`).join("");
+    $("subject-grid").innerHTML=subjects.map((subject,i)=>`<button class="subject-card ${i===0?"chemistry":""}" data-subject="${i}"><span class="subject-icon">${subject.icon}</span><span><span class="subject-name">${subject.name}</span><span class="subject-status">${subject.status}</span></span></button>`).join("");
+    function toast(message){$("toast").textContent=message;$("toast").classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").classList.remove("show"),2300)}
+    function updateConnection(){
+        const online=navigator.onLine;
+        $("connection-status").classList.toggle("offline",!online);
+        $("connection-label").textContent=online?"Online":"Offline";
+        $("connection-status").setAttribute("aria-label",online?"Internet connection: online":"Internet connection: offline");
+    }
+    function renderNotifications(){
+        $("notification-count").textContent=notifications.length;
+        $("notification-list").innerHTML=notifications.length?notifications.map(item=>`<div class="notification-item">${item.message}<time>${item.time}</time></div>`).join(""):'<div class="notification-empty">No exam submissions yet.</div>';
+    }
+    function sendCompletionNotification(){
+        const message=`A student finished the SS2 Chemistry CBT — score: ${lastResult.correct}/${questions.length} (${lastResult.percent}%).`;
+        notifications.unshift({message,time:new Intl.DateTimeFormat("en-NG",{hour:"numeric",minute:"2-digit"}).format(new Date())});
+        renderNotifications();
+        $("notification-panel").hidden=false;
+        $("notification-toggle").setAttribute("aria-expanded","true");
+        if("Notification" in window&&Notification.permission==="granted"){
+            try{new Notification("Chemistry CBT completed",{body:message})}
+            catch(error){toast("In-app alert saved, but the browser notification could not be shown.")}
+        }else{
+            toast(navigator.onLine?"Exam completion alert received.":"Exam completed offline; alert is saved in this page.");
+        }
+    }
+    function requestBrowserAlerts(){
+        if(!("Notification" in window)){toast("Browser notifications are unavailable in this browser.");return}
+        Notification.requestPermission().then(permission=>{
+            toast(permission==="granted"?"Browser alerts enabled.":"Browser alerts were not enabled.");
+        }).catch(()=>toast("Could not request browser notification permission."));
+    }
+    function showView(name){
+        $("dashboard-view").style.display=name==="dashboard"?"block":"none";
+        $("exam-view").style.display=name==="exam"?"block":"none";
+        $("result-view").style.display=name==="results"?"block":"none";
+        document.querySelectorAll("nav button").forEach(button=>button.classList.toggle("active",button.dataset.nav===name||(name==="exam"&&button.dataset.nav==="dashboard")));
+        window.scrollTo({top:0,behavior:"smooth"});
+    }
+    function openLesson(i){
+        const topic=topics[i];$("modal-title").textContent=topic.title;$("modal-intro").textContent=topic.intro;
+        $("modal-kicker").textContent="SS2 Chemistry · First Term";
+        $("modal-points").innerHTML=topic.points.map(point=>`<li>${point}</li>`).join("");
+        $("lesson-modal").classList.add("open");$("close-modal").focus();
+    }
+    function openSubject(i){
+        const subject=subjects[i];
+        $("modal-kicker").textContent=`SS2 ${subject.name} · First Term`;
+        $("modal-title").textContent=`${subject.name} course outline`;
+        $("modal-intro").textContent=i===0?"Revise a topic below, or start the interactive Chemistry CBT from the dashboard.":"First-term topic outline for your course. Interactive practice tests are currently available for Chemistry.";
+        $("modal-points").innerHTML=subject.topics.map(topic=>`<li>${topic}</li>`).join("");
+        $("lesson-modal").classList.add("open");$("close-modal").focus();
+    }
+    function closeLesson(){$("lesson-modal").classList.remove("open")}
+    function beginExam(){
+        clearInterval(timer);current=0;answers=Array(questions.length).fill(null);flagged=new Set();seconds=900;reviewing=false;
+        showView("exam");renderQuestion();updateTimer();
+        timer=setInterval(()=>{seconds--;updateTimer();if(seconds<=0)finishExam()},1000);
+    }
+    function updateTimer(){
+        $("timer-text").textContent=`${String(Math.floor(seconds/60)).padStart(2,"0")}:${String(seconds%60).padStart(2,"0")}`;
+        $("timer").classList.toggle("warning",seconds<=60);
+    }
+    function renderQuestion(){
+        const q=questions[current];
+        $("question-count").textContent=`Question ${current+1} of ${questions.length}`;$("question-topic").textContent=q.topic;$("question-text").textContent=q.text;
+        $("answers").innerHTML=q.options.map((option,i)=>`<button class="answer ${answers[current]===i?"selected":""}" data-answer="${i}" ${reviewing?"disabled":""}><span class="key">${String.fromCharCode(65+i)}</span><span>${option}</span></button>`).join("");
+        $("previous-question").disabled=current===0;
+        $("next-question").textContent=current===questions.length-1?(reviewing?"Finish review ✓":"Finish test ✓"):"Next  →";
+        $("next-question").classList.toggle("submit",current===questions.length-1&&!reviewing);
+        $("flag-question").disabled=reviewing;$("flag-question").textContent=flagged.has(current)?"⚑  Marked for review":"⚑  Mark for review";
+        $("flag-question").classList.toggle("flag-btn",!flagged.has(current));
+        $("exam-progress-fill").style.width=`${(current+1)/questions.length*100}%`;
+        $("question-grid").innerHTML=questions.map((_,i)=>`<button class="q-jump ${i===current?"current":""} ${answers[i]!==null?"answered":""} ${flagged.has(i)?"flagged":""}" data-jump="${i}" aria-label="Go to question ${i+1}">${i+1}</button>`).join("");
+    }
+    function finishExam(){
+        clearInterval(timer);
+        const correct=answers.reduce((sum,value,i)=>sum+(value===questions[i].answer?1:0),0),answered=answers.filter(value=>value!==null).length;
+        lastResult={correct,wrong:answered-correct,unanswered:questions.length-answered,percent:Math.round(correct/questions.length*100)};
+        completed++;
+        $("score-percent").textContent=`${lastResult.percent}%`;$("score-correct").textContent=lastResult.correct;$("score-wrong").textContent=lastResult.wrong;$("score-unanswered").textContent=lastResult.unanswered;
+        $("score-ring").style.setProperty("--angle",`${lastResult.percent*3.6}deg`);
+        $("result-heading").textContent=lastResult.percent>=80?"Excellent work!":lastResult.percent>=50?"Good effort!":"Keep practising!";
+        $("result-icon").textContent=lastResult.percent>=80?"🎉":lastResult.percent>=50?"👏":"🌱";
+        $("result-message").textContent=`You scored ${lastResult.correct} out of ${questions.length}. ${lastResult.unanswered?`${lastResult.unanswered} question${lastResult.unanswered===1?" was":"s were"} left unanswered.`:"Every question has been answered."}`;
+        $("tests-completed").textContent=completed;$("progress-fill").style.width=`${Math.min(completed*25,100)}%`;
+        $("progress-caption").textContent=`Latest result: ${lastResult.percent}% · ${completed} test${completed===1?"":"s"} completed`;
+        sendCompletionNotification();
+        showView("results");
+    }
+    $("start-exam").addEventListener("click",beginExam);$("retry-exam").addEventListener("click",beginExam);
+    $("exit-exam").addEventListener("click",()=>{if(confirm("Leave this test? Your answers in this attempt will not be saved.")){clearInterval(timer);showView("dashboard")}});
+    $("previous-question").addEventListener("click",()=>{if(current>0){current--;renderQuestion()}});
+    $("next-question").addEventListener("click",()=>{if(current<questions.length-1){current++;renderQuestion()}else if(reviewing)showView("results");else finishExam()});
+    $("flag-question").addEventListener("click",()=>{flagged.has(current)?flagged.delete(current):flagged.add(current);renderQuestion()});
+    $("answers").addEventListener("click",event=>{const button=event.target.closest("[data-answer]");if(!button||reviewing)return;answers[current]=Number(button.dataset.answer);renderQuestion()});
+    $("question-grid").addEventListener("click",event=>{const button=event.target.closest("[data-jump]");if(button){current=Number(button.dataset.jump);renderQuestion()}});
+    $("result-home").addEventListener("click",()=>showView("dashboard"));
+    $("review-answers").addEventListener("click",()=>{reviewing=true;current=0;showView("exam");renderQuestion()});
+    $("topic-list").addEventListener("click",event=>{const button=event.target.closest("[data-topic]");if(button)openLesson(Number(button.dataset.topic))});
+    $("subject-grid").addEventListener("click",event=>{const button=event.target.closest("[data-subject]");if(button)openSubject(Number(button.dataset.subject))});
+    window.addEventListener("online",updateConnection);window.addEventListener("offline",updateConnection);updateConnection();
+    $("notification-toggle").addEventListener("click",()=>{
+        const panel=$("notification-panel"),willOpen=panel.hidden;
+        panel.hidden=!willOpen;$("notification-toggle").setAttribute("aria-expanded",String(willOpen));
+    });
+    $("enable-alerts").addEventListener("click",requestBrowserAlerts);
+    $("enable-alerts-menu").addEventListener("click",requestBrowserAlerts);
+    document.addEventListener("click",event=>{
+        if(!event.target.closest(".top-actions")){
+            $("notification-panel").hidden=true;$("notification-toggle").setAttribute("aria-expanded","false");
+        }
+    });
+    $("calculator-toggle").addEventListener("click",()=>{
+        const panel=$("calculator"),willOpen=panel.hidden;
+        panel.hidden=!willOpen;$("calculator-toggle").setAttribute("aria-expanded",String(willOpen));
+        if(willOpen)$("calculator-display").focus();
+    });
+    $("calculator-close").addEventListener("click",()=>{
+        $("calculator").hidden=true;$("calculator-toggle").setAttribute("aria-expanded","false");
+    });
+    function evaluateExpression(source){
+        source=source.trim();
+        const tokenPattern=/\s*(?:(\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?|([a-z]+)|([()+\-*\/^]))/igy;
+        const tokens=[];
+        tokenPattern.lastIndex=0;
+        while(tokenPattern.lastIndex<source.length){
+            const match=tokenPattern.exec(source);
+            if(!match)throw new Error("Check the expression.");
+            if(match[1])tokens.push({type:"number",value:Number(match[0].trim())});
+            else if(match[2])tokens.push({type:"name",value:match[2].toLowerCase()});
+            else tokens.push({type:"symbol",value:match[3]});
+        }
+        let position=0;
+        const peek=()=>tokens[position];
+        const take=value=>{
+            if(!peek()||peek().value!==value)throw new Error("Check the expression.");
+            position++;
+        };
+        function expression(){
+            let value=term();
+            while(peek()&&(peek().value==="+"||peek().value==="-")){
+                const operator=tokens[position++].value,next=term();
+                value=operator==="+"?value+next:value-next;
+            }
+            return value;
+        }
+        function term(){
+            let value=unary();
+            while(peek()&&(peek().value==="*"||peek().value==="/")){
+                const operator=tokens[position++].value,next=unary();
+                if(operator==="/"&&next===0)throw new Error("Cannot divide by zero.");
+                value=operator==="*"?value*next:value/next;
+            }
+            return value;
+        }
+        function unary(){
+            if(peek()&&peek().value==="+"){position++;return unary()}
+            if(peek()&&peek().value==="-"){position++;return -unary()}
+            return power();
+        }
+        function power(){
+            const base=primary();
+            if(peek()&&peek().value==="^"){position++;return base**unary()}
+            return base;
+        }
+        function primary(){
+            const token=peek();
+            if(!token)throw new Error("Check the expression.");
+            position++;
+            if(token.type==="number")return token.value;
+            if(token.value==="("){
+                const value=expression();take(")");return value;
+            }
+            if(token.type==="name"){
+                if(token.value==="pi")return Math.PI;
+                if(token.value==="e")return Math.E;
+                const functions={
+                    sin:value=>Math.sin(value*Math.PI/180),
+                    cos:value=>Math.cos(value*Math.PI/180),
+                    tan:value=>{const radians=value*Math.PI/180;if(Math.abs(Math.cos(radians))<1e-12)throw new Error("Tangent is undefined at this angle.");return Math.tan(radians)},
+                    sqrt:value=>{if(value<0)throw new Error("Square root needs a non-negative number.");return Math.sqrt(value)},
+                    log:value=>{if(value<=0)throw new Error("Log needs a positive number.");return Math.log10(value)},
+                    ln:value=>{if(value<=0)throw new Error("Log needs a positive number.");return Math.log(value)},
+                    abs:value=>Math.abs(value)
+                };
+                const fn=functions[token.value];
+                if(!fn)throw new Error(`Unknown function: ${token.value}`);
+                take("(");const value=expression();take(")");
+                return fn(value);
+            }
+            throw new Error("Check the expression.");
+        }
+        if(!tokens.length)throw new Error("Enter an expression.");
+        const value=expression();
+        if(position!==tokens.length||!Number.isFinite(value))throw new Error("Check the expression.");
+        return Number(value.toPrecision(12)).toString();
+    }
+    $("calculator-grid").addEventListener("click",event=>{
+        const button=event.target.closest("[data-calc],[data-action]");
+        if(!button)return;
+        const display=$("calculator-display"),action=button.dataset.action;
+        if(action==="clear"){display.value="";return}
+        if(action==="backspace"){
+            const start=display.selectionStart,end=display.selectionEnd;
+ 3a           if(start!==end)display.setRangeText("",start,end,"end");
+            else if(start>0)display.setRangeText("",start-1,start,"end");
+            display.focus();return;
+        }
+        if(action==="equals"){
+            try{display.value=evaluateExpression(display.value)}
+            catch(error){display.setCustomValidity(error.message);display.reportValidity();display.setCustomValidity("")}
+            display.focus();return;
+        }
+        const start=display.selectionStart===null?display.value.length:display.selectionStart;
+        const end=display.selectionEnd===null?display.value.length:display.selectionEnd;
+        display.setRangeText(button.dataset.calc,start,end,"end");display.focus();
+    });
+    $("calculator-display").addEventListener("keydown",event=>{
+        if(event.key==="Enter"){event.preventDefault();$("calculator-grid").querySelector('[data-action="equals"]').click()}
+        if(event.key==="Escape"){$("calculator-close").click()}
+    });
+    $("close-modal").addEventListener("click",closeLesson);
+    $("lesson-modal").addEventListener("click",event=>{if(event.target===$("lesson-modal"))closeLesson()});
+    document.addEventListener("keydown",event=>{if(event.key==="Escape"){closeLesson();$("calculator-close").click()}});
+    document.querySelectorAll("nav button").forEach(button=>button.addEventListener("click",()=>{
+        if(button.dataset.nav==="topics"){showView("dashboard");$("topics-panel").scrollIntoView({behavior:"smooth",block:"center"})}
+        else if(button.dataset.nav==="results"){if(lastResult)showView("results");else toast("Complete a practice test to see your results.")}
+        else if(button.dataset.nav==="help")toast("Choose a topic to revise, or start the timed test when you are ready.");
+        else showView("dashboard");
+    }));
+</script>
+</body>
+</html>
